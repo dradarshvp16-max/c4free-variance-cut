@@ -1,0 +1,18 @@
+name = "c4free_variance_cut"
+version = "0.1.0"
+keywords = ["math", "combinatorics", "graph-theory", "lean4"]
+defaultTargets = ["C4FreeVarianceCut"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "C4FreeVarianceCut"

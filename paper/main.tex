@@ -1,0 +1,200 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{The $C_4$-Free Variance--Cut Law on $q^2$ Vertices:\\
+Defect Quantization, Pair-Packing Bounds, and Order-$64$ Obstructions}
+\author{Adarsh}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $G$ be a $q$-regular $C_4$-free simple graph on $q^2$ vertices with even $q \ge 4$, adjacency matrix $A$, and $(q-1)$-regular missing-pair graph $H$ defined by $A(H) = (q-1)I + J - A^2$. We establish an exact \emph{Variance--Cut Law}: for every $S \subseteq V(G)$ of size $s$,
+\[
+\sum_{v \in V(G)} \left(d_S(v) - \frac{s}{q}\right)^2 = e_H(S, V \setminus S).
+\]
+From this identity we derive a universal modular isoperimetric floor $e_H(S, V \setminus S) \ge r(q-r)$ for $s = qc + r$ ($0 \le r < q$), equitable $q$-divisibility of all components of $H$, a universal parity elimination of size-$q$ ($c=1$) defect components for all even $q \ge 4$, an improved pair-packing independence bound strictly stronger than Hoffman's spectral bound ($\alpha(G_{16}) \le 5$ sharp, $\alpha(G_{64}) \le 17 < 20.39$), and an exact triangle--defect neighborhood coupling. All core structural theorems and an explicit $16$-vertex $4$-regular $C_4$-free witness $G_{16}$ ($H = M_8 \sqcup M_8$) are formally verified in Lean~4.37.1 (\texttt{C4FreeVarianceCut}), with zero \texttt{sorry}s and using only the standard axioms. We also establish algebraic and Fourier obstructions eliminating all symmetric shift planes over order-$8$ abelian groups, all $32 \sqcup 32$ abelian-orbit partitions, all order-$64$ Cayley graphs with $|[\Gamma,\Gamma]| \le 4$, maximal-class $2$-groups, $2$-step nilpotent quotients $\mathbb{F}_2^3$, and $UT(4,\mathbb{F}_2)$ at $n = 64$.
+\end{abstract}
+
+\section{Introduction and Setup}
+For $n \ge 1$, let $f(n)$ denote the maximum minimum degree $\delta(G)$ over all $n$-vertex $C_4$-free simple graphs. Computational work by Walters (2026) established $f(48) = 8 > 7 = f(49)$, refuting monotonicity at $n = 49$, and isolated the binary-square regularity hypothesis \textbf{A-REG}: whether any $2^k$-regular $C_4$-free graph exists on $4^k$ vertices for $k \ge 3$. While an explicit witness exists for $k = 2$ ($16$ vertices, $4$-regular), the base open case $k = 3$ ($n = 64$, $8$-regular) remains open as of December 2026.
+
+\begin{definition}
+Let $G$ be a $q$-regular $C_4$-free simple graph on $n = q^2$ vertices ($q \ge 4$ even) with adjacency matrix $A$. Since $G$ is $C_4$-free, $(A^2)_{uv} \in \{0,1\}$ for $u \neq v$, $(A^2)_{vv} = q$, and $\sum_{u \neq v} (A^2)_{uv} = q(q-1)$. Hence
+\[
+B := (q-1)I + J - A^2
+\]
+is the symmetric $\{0,1\}$-adjacency matrix of a $(q-1)$-regular simple graph $H$ on $V(G)$ (the \emph{missing-pair graph}, where $uv \in E(H)$ iff $u \neq v$ have no common neighbor in $G$). Note that $AB = BA$.
+\end{definition}
+
+Throughout, for $S \subseteq V(G)$ of size $s$, write $d_S(v) := |N_G(v) \cap S|$, $e_G(S) := |E(G[S])|$, $\bar{d}(S) := \frac{2e_G(S)}{s}$, and $\bar{k}(S) := \frac{qs - 2e_G(S)}{q^2 - s}$ (for $1 \le s \le q^2 - 1$).
+
+\section{The $C_4$-Free Variance--Cut Law}
+
+\begin{theorem}[Variance--Cut Law]\label{thm:variance-cut}
+Let $G$ be a $q$-regular $C_4$-free graph on $q^2$ vertices ($q \ge 4$ even) with missing-pair graph $H$. For every $S \subseteq V(G)$ of size $s$:
+\begin{enumerate}
+\item[(a)] \textbf{(Master Variance--Cut Identity)}
+\[
+\sum_{v \in V(G)} \left(d_S(v) - \frac{s}{q}\right)^2 = e_H(S, V \setminus S),
+\]
+or equivalently in integer form, $\sum_{v \in V(G)} (q\,d_S(v) - s)^2 = q^2 e_H(S, V \setminus S)$. For $1 \le s \le q^2 - 1$:
+\[
+\sum_{v \in S} \big(d_S(v) - \bar{d}(S)\big)^2 + \sum_{w \notin S} \big(d_S(w) - \bar{k}(S)\big)^2 + \frac{q^2 s}{q^2 - s}\left(\bar{d}(S) - \frac{s}{q}\right)^2 = e_H(S, V \setminus S).
+\]
+\item[(b)] \textbf{(Modular Isoperimetric Floor)} Writing $s = qc + r$ with $0 \le r < q$,
+\[
+e_H(S, V \setminus S) \ge r(q - r),
+\]
+with equality if and only if $d_S(v) \in \{c, c+1\}$ for every $v \in V(G)$. In particular, if $e_H(S, V \setminus S) < q - 1$, then $q \mid s$.
+\item[(c)] \textbf{(Component Quantization)} Every connected component $C$ of $H$ has size $qc$ for an integer $1 \le c \le q$, and every vertex $v \in V(G)$ satisfies $d_C(v) = c$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Since $G$ is $q$-regular, $\sum_{v \in V(G)} d_S(v) = qs$. By $C_4$-freeness, each unordered pair $\{x,y\} \in \binom{S}{2} \setminus E(H[S])$ has a unique common neighbor in $G$, giving
+\[
+\sum_{v \in V(G)} \frac{d_S(v)(d_S(v)-1)}{2} = \binom{s}{2} - e_H(S) \implies \sum_{v \in V(G)} d_S(v)^2 = qs + s^2 - s - 2e_H(S).
+\]
+Because $H$ is $(q-1)$-regular, $2e_H(S) + e_H(S, V \setminus S) = (q-1)s$, so $-s - 2e_H(S) = -qs + e_H(S, V \setminus S)$ and $\sum_{v \in V(G)} d_S(v)^2 = s^2 + e_H(S, V \setminus S)$. Therefore
+\[
+\sum_{v \in V(G)} \left(d_S(v) - \frac{s}{q}\right)^2 = s^2 + e_H(S, V \setminus S) - 2\frac{s}{q}(qs) + q^2\frac{s^2}{q^2} = e_H(S, V \setminus S).
+\]
+Splitting into $S$ and $V \setminus S$ and using $\sum_{v \in S} d_S(v) = s\bar{d}(S)$, $\sum_{w \notin S} d_S(w) = (q^2-s)\bar{k}(S)$, and $s(\bar{d}(S)-\frac{s}{q})^2 + (q^2-s)(\bar{k}(S)-\frac{s}{q})^2 = \frac{q^2 s}{q^2-s}(\bar{d}(S)-\frac{s}{q})^2$ yields the expanded form.
+
+(b) Let $x_v = d_S(v) - c \in \mathbb{Z}$, so $q\,d_S(v) - s = q x_v - r$ and $\sum_{v \in V} x_v = qr$. Since $x_v(x_v - 1) \ge 0$ for every integer $x_v$, we have
+\[
+(q x_v - r)^2 - \big(q(q - 2r)x_v + r^2\big) = q^2 x_v(x_v - 1) \ge 0.
+\]
+Summing over all $q^2$ vertices gives $q^2 e_H(S, V \setminus S) \ge q(q-2r)(qr) + q^2 r^2 = q^2 r(q-r)$, with equality iff $x_v \in \{0, 1\}$ everywhere. If $1 \le r \le q-1$, then $r(q-r) \ge q-1$.
+
+(c) If $C$ is a component of $H$, then $e_H(C, V \setminus C) = 0$. By (b), $r = 0$, so $|C| = qc$ and equality forces $d_C(v) \in \{c, c+1\}$ with $\sum_v d_C(v) = q^2 c$, hence $d_C(v) = c$ for all $v \in V(G)$.
+\end{proof}
+
+\begin{theorem}[Universal Size-$q$ Defect Elimination]\label{thm:c1}
+For every even $q \ge 4$, $H$ cannot contain a connected component $C$ of size $q$ ($c = 1$).
+\end{theorem}
+
+\begin{proof}
+Suppose $C$ is a component of $H$ of size $q$. By Theorem~\ref{thm:variance-cut}(c), $d_C(v) = 1$ for every $v \in V(G)$. Thus $G[C]$ is a perfect matching; write $y(z) \in C$ for the unique $G$-neighbor of $z \in C$ inside $C$. Moreover, the sets $U_z := N_G(z) \setminus \{y(z)\} \subset V(G) \setminus C$ ($z \in C$) partition $V(G) \setminus C$ into $q$ disjoint sets of size $q - 1$.
+
+Fix $z \in C$ and $w \in U_z$. Since $w \notin C$ and $y(z) \in C$ lie in distinct components of $H$, $(A^2)_{w, y(z)} = 1$. Because $z \in N_G(w) \cap N_G(y(z))$, $z$ is already their unique common neighbor in $G$, so $w$ has $0$ neighbors in $U_{y(z)}$. For each of the $q - 2$ vertices $z' \in C \setminus \{z, y(z)\}$, we have $(A^2)_{w, z'} = 1$; since $w$'s sole neighbor in $C$ is $z \neq y(z')$, their common neighbor cannot lie in $C$ and must lie in $U_{z'}$, giving $d_{U_{z'}}(w) = 1$. Summing degrees at $w \in U_z$:
+\[
+q = \deg_G(w) = d_C(w) + d_{U_{y(z)}}(w) + \sum_{z' \in C \setminus \{z, y(z)\}} d_{U_{z'}}(w) + d_{U_z}(w) = 1 + 0 + (q - 2) + d_{U_z}(w),
+\]
+so $d_{U_z}(w) = 1$ for every $w \in U_z$. Hence $G[U_z]$ is a $1$-regular simple graph on $q - 1$ vertices, contradicting that $q - 1$ is odd.
+\end{proof}
+
+\begin{corollary}
+At $q = 4$ ($n = 16$), the defect partition of $q$ can only be $[4]$ or $[2,2]$. At $q = 8$ ($n = 64$), all $15$ partitions of $8$ containing a $1$ are eliminated, leaving only $[8], [6,2], [5,3], [4,4], [4,2,2], [3,3,2], [2,2,2,2]$.
+\end{corollary}
+
+\section{Independence, Chromatic, and Neighborhood Coupling Bounds}
+
+\begin{theorem}[Independence and Chromatic Bounds]\label{thm:alpha}
+Every independent set $I \subseteq V(G)$ of size $s$ satisfies
+\[
+s^2 + (q-1)s \le q^2(q-1) - \frac{2(q^2 - s)}{s}\, e_H(I).
+\]
+Consequently $\alpha(G) \le \frac{-(q-1) + \sqrt{(q-1)(4q^2 + q - 1)}}{2}$. In particular, $\alpha(G_{16}) \le 5$ ($\chi(G_{16}) \ge 4$) and $\alpha(G_{64}) \le 17$ ($\chi(G_{64}) \ge 4$), strictly improving Hoffman's spectral bound $\frac{64\sqrt{14}}{8+\sqrt{14}} \approx 20.39$.
+\end{theorem}
+
+\begin{proof}
+Since $I$ is independent in $G$, $d_I(v) = 0$ for all $v \in I$ and $\sum_{w \notin I} d_I(w) = qs$. Applying Cauchy--Schwarz on $V \setminus I$ gives $(qs)^2 \le (q^2 - s)\sum_{w \notin I} d_I(w)^2 = (q^2 - s)(s^2 + e_H(I, V \setminus I))$. Substituting $e_H(I, V \setminus I) = (q-1)s - 2e_H(I)$ yields the stated inequality. For $q = 4$, $6^2 + 3(6) = 54 > 48$ gives $\alpha \le 5$; for $q = 8$, $18^2 + 7(18) = 450 > 448$ gives $\alpha \le 17$. Since $B \ge -(q-1)$ on $\mathbf{1}^\perp$ and $\lambda_i^2 = (q-1) - \mu_i$, Hoffman's bound only gives $\lambda_{\min}(A) \ge -\sqrt{2(q-1)}$, yielding $20.39$ at $q = 8$.
+\end{proof}
+
+\begin{theorem}[Neighborhood Triangle--Defect Coupling]\label{thm:triangle}
+For every $v \in V(G)$, $N_G(v)$ is an independent set of size $q$ in $H$. Letting $t_v$ (resp.\ $t_H(v)$) denote the number of triangles containing $v$ in $G$ (resp.\ $H$), and setting $S = N_H(v)$, we have $d_S(u) = 0$ for all $u \in N_G(v)$ and
+\[
+\left(q - 2t_v - \frac{q-1}{q}\right)^2 + \frac{(q-1)^2}{q} + \sum_{x \in N_2(v) \cup N_3(v)} \left(d_{N_H(v)}(x) - \frac{q-1}{q}\right)^2 = (q-1)^2 - 2t_H(v).
+\]
+In particular, whenever $t_v = 1$, $t_H(v) \le 1$ for $q = 4$ (via $N_2$ parity) and $t_H(v) \le 6$ for $q = 8$.
+\end{theorem}
+
+\begin{proof}
+Distinct $x,y \in N_G(v)$ share $v$ as a common neighbor in $G$, so $xy \notin E(H)$. Taking $S = N_H(v)$ ($s = q - 1$), $G[N_G(v)]$ is a matching of size $t_v$, so $S \cap N_G(v)$ consists of the $q - 2t_v$ non-triangle neighbors of $v$, while $S \setminus N_G(v) = N_3(v)$ has distance $\ge 3$ from $v$. Thus no $u \in N_G(v)$ can be $G$-adjacent to $S \cap N_G(v)$ (else $u,v$ form a triangle) nor to $N_3(v)$, giving $d_S(u) = 0$ for all $q$ vertices $u \in N_G(v)$ and $d_S(v) = q - 2t_v$. Plugging $e_H(S, V \setminus S) = (q-1)^2 - 2t_H(v)$ into Theorem~\ref{thm:variance-cut}(a) proves the identity. At $q = 8$, $t_v = 1$, the remaining $55$ vertices sum to $50$, minimizing the third term at $50(1/8)^2 + 5(7/8)^2 = \frac{295}{64}$ and yielding $\frac{1681 + 392 + 295}{64} = 37 \le 49 - 2t_H(v)$, so $t_H(v) \le 6$.
+\end{proof}
+
+\section{Explicit $16$-Vertex Witness $G_{16}$ and Verification}
+
+Define $G_{16}$ on $V = A \sqcup B$ with $A = \{a_0, \dots, a_7\}$, $B = \{b_0, \dots, b_7\}$ (indices mod $8$), and edges
+\[
+a_i \sim a_{i \pm 1}, \qquad b_i \sim b_{i \pm 3}, \qquad b_i \sim a_i, a_{i+1}.
+\]
+\begin{proposition}
+$G_{16}$ is $4$-regular, $C_4$-free, has missing-pair graph $H = M_8 \sqcup M_8$ where $M_8 = \mathrm{Circ}(8; 3, 4)$, and achieves $\alpha(G_{16}) = 5$. Moreover, no $16$-vertex $4$-regular $C_4$-free graph can be vertex-transitive.
+\end{proposition}
+\begin{proof}
+$4$-regularity is immediate. Both $G[A] \cong C_8$ and $G[B] \cong C_8$ are $C_4$-free; $(3,1)$ and $(1,3)$ $C_4$'s fail because $N_A(b_i) = \{a_i, a_{i+1}\}$ cannot be endpoints of a $P_3$ in $A$ (step $\pm 2$) and $N_B(a_i) = \{b_{i-1}, b_i\}$ (step $\pm 1$) cannot match endpoints of a $P_3$ in $B$ (step $\pm 2$); $(2,2)$ $C_4$'s fail because $N_A(b_i)$ are distinct and $N_B(a_i) \cup N_B(a_{i+1}) = \{b_{i-1}, b_i, b_{i+1}\}$ has pairwise differences in $\{0, \pm 1, \pm 2\} \not\ni \pm 3 \pmod 8$. The set $I = \{a_0, a_2, a_4, b_5, b_6\}$ is independent of size $5$. Vertex-transitivity at $n = 16$ would force $16 t_v = 3 T$, impossible since $t_v \in \{1, 2\}$ and $3 \nmid 16 t_v$.
+
+\medskip\noindent\textbf{Explicit Checks on $G_{16}$:}
+\begin{itemize}
+\item For $S = \{a_0, a_1, a_2, a_3\}$ ($s=4$): $e_H(S) = 1$, $e_H(S, V\setminus S) = 10$, and $\sum_V (d_S(v)-1)^2 = (0+1+1+0+0+1+1+0) + (1+1+1+0+1+1+1+0) = 4 + 6 = 10$.
+\item For $I = \{a_0, a_2, a_4, b_5, b_6\}$ ($s=5$): $e_H(I) = 1$, $e_H(I, V\setminus I) = 13$, $25+15 = 40 \le 48 - \frac{22}{5}$, and $\sum_V (d_I(v)-\frac{5}{4})^2 = \frac{5(25) + 9(9) + 2(1)}{16} = \frac{208}{16} = 13$.
+\item For $v = b_0$ ($t_{b_0}=1, t_H(b_0)=0$): $S = \{b_3, b_4, b_5\}$, $e_H(S, V\setminus S) = 9$, and $\sum_V (d_S(x)-\frac{3}{4})^2 = \frac{3(25) + 7(9) + 6(1)}{16} = \frac{144}{16} = 9$.
+\end{itemize}
+\end{proposition}
+
+\section{Structural Eliminations at $n = 64$ ($q = 8$)}
+
+\begin{theorem}[Balanced Cuts, Non-Bipartiteness, and Bipartite Defect Rigidity]
+Let $G$ be any $8$-regular $C_4$-free graph on $64$ vertices. Then:
+\begin{enumerate}
+\item[(a)] $G$ is non-bipartite (in general, no $q$-regular $C_4$-free graph on $q^2$ vertices is bipartite for $q \ge 2$), and if $H$ is connected ($[8]$), $\det A \neq 0$.
+\item[(b)] For every $32 \sqcup 32$ partition $V(G) = A \sqcup B$, $35 \le e_G(A), e_G(B) \le 93$ and $70 \le e_G(A, B) \le 186$. In particular, no $2$-orbit construction $\Gamma_{32} \sqcup \Gamma_{32}$ with $\Gamma_{32}$ abelian can exist.
+\item[(c)] If $H$ contains a bipartite component $C = X \sqcup Y$ of size $8c$, then $\pm\sqrt{14}$ are eigenvalues of $A$ and $c \ge 2$; at $c = 2$, $V(G)$ partitions into $(d_X, d_Y)$-classes of exact sizes $|V_{20}| = |V_{02}| = 28$, $|V_{11}| = 8$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Bipartiteness with $X \sqcup Y = V$ forces $|X| = |Y| = q^2/2$, contradicting Theorem~\ref{thm:alpha} ($q^4 + 2q^2(q-1) \le 4q^2(q-1) \implies q^2 \le 2(q-1)$). Connected $H$ implies $\mu_i < 7$ on $\mathbf{1}^\perp$, so $\lambda_i^2 = 7 - \mu_i > 0$.
+(b) At $s = 32$, Theorem~\ref{thm:variance-cut}(a) gives $64(\bar{d}(A) - 4)^2 \le e_H(A,B) \le 224 \implies (\bar{d}(A) - 4)^2 \le 3.5$, forcing $70 \le 2e_G(A) \le 186$, i.e. $35 \le e_G(A) \le 93$. Any abelian Cayley graph on $\Gamma_{32}$ has degree $\le 2$ ($e_G \le 32$), impossible.
+(c) Setting $z = \mathbf{1}_X - \mathbf{1}_Y$ gives $Bz = -7z$ and $A^2 z = 14z$, so $64c^2 \ge \sum_v (d_X(v) - d_Y(v))^2 = 112c \implies c \ge 2$; at $c=2$, $4(|V_{20}| + |V_{02}|) = 224 \implies |V_{20}|+|V_{02}| = 56$ with $|V_{20}|,|V_{02}| \le \binom{8}{2} = 28$.
+\end{proof}
+
+\begin{theorem}[Algebraic, Fourier, and Polarity Obstructions at $n = 64$]
+No $8$-regular $C_4$-free graph on $64$ vertices can arise from:
+\begin{enumerate}
+\item[(a)] Deleting a $4$-edge matching in $PG(2,8) \setminus (L \cup \{p_0\})$ to reconnect the nucleus $p_0$, nor with $H \cong 8K_8$ (since $0 = \mathrm{Tr}(A) = 8 + (a-b)2\sqrt{2}$ is impossible).
+\item[(b)] Any symmetric shift rule $y + y' = F(x, x')$ or skew-symmetric rule $y' - y = F(x,x')$ on $\{0,\dots,7\} \times A$ over any order-$8$ abelian group $A$ (any $D(8,8)$ matrix constructs an affine plane of order $8$ with elation group $A$, forcing $A \cong \mathbb{F}_2^3$ by uniqueness of $PG(2,8)$, where characteristic-$2$ symmetry forces all $8$ diagonal entries $F(x,x)$ distinct and hence one zero self-loop block).
+\item[(c)] Any Cayley graph $\mathrm{Cay}(\Gamma, S)$ on an order-$64$ group $\Gamma$ with $|[\Gamma,\Gamma]| \le 4$ (covering abelian groups, index-$2$ commutator groups, and all five order-$16$ abelianizations: $\mathbb{F}_2^4$ via Plancherel additive energy $E(U) \ge 296 > 288$, $\mathbb{Z}_{16}$, $\mathbb{Z}_4^2$, $\mathbb{Z}_8 \times \mathbb{Z}_2$, and $\mathbb{Z}_4 \times \mathbb{Z}_2^2$), nor on $D_{64}, Q_{64}, SD_{64}$, any $2$-step nilpotent group with $\Gamma_{\mathrm{ab}} \cong \mathbb{F}_2^3$, or the $3$-step nilpotent group $UT(4, \mathbb{F}_2)$ (exponent $4$ forces $S$ to consist of involutions, whose commuting coset subgroups bound $|S| \le 1 + 1 + 1 + 2 = 5 < 8$).
+\end{enumerate}
+\end{theorem}
+
+\section{Lean 4 Verification Map and Remaining Frontier}
+
+The core combinatorial theorems (Theorems~\ref{thm:variance-cut}--\ref{thm:triangle}, the $G_{16}$ witness, universal non-bipartiteness, the $32 \sqcup 32$ cut bound, and $c \ge 2$ for bipartite defects) are formally verified in Lean~4.37.1 under \texttt{C4FreeVarianceCut} using only \texttt{[propext, Classical.choice, Quot.sound]}:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean 4 Declaration (\texttt{C4FreeVarianceCut.*}) \\
+\midrule
+$(q-1)$-regularity of $H$ & \texttt{missingPairGraph\_isRegular} \\
+Master Variance--Cut Law & \texttt{variance\_cut\_int} \\
+Modular cut floor $r(q-r)$ & \texttt{modular\_cut\_lower\_bound} \\
+Component quantization ($q \mid |C|$) & \texttt{component\_quantization} \\
+Universal $c = 1$ elimination & \texttt{no\_size\_q\_component} \\
+Pair-packing bound ($\alpha(G_{64}) \le 17$) & \texttt{indep\_bound}, \texttt{alpha\_le\_5\_of\_q4}, \texttt{alpha\_le\_17\_of\_q8} \\
+Neighborhood $H$-independence & \texttt{neighborFinset\_indep\_in\_H}, \texttt{neighborFinset\_zero\_into\_H\_neighbor} \\
+$G_{16}$ regularity, $C_4$-free, $\alpha \le 5$ & \texttt{G16\_regular}, \texttt{G16\_c4free}, \texttt{G16\_alpha\_le\_5}, \texttt{G16\_variance\_check\_S4} \\
+Non-bipartiteness, $32\sqcup 32$ cut, $c \ge 2$ & \texttt{not\_bipartite\_of\_q\_sq}, \texttt{cut\_balance\_32\_32}, \texttt{bipartite\_defect\_c\_ge\_2} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\medskip\noindent\textbf{Open Frontier.} Settling whether an $8$-regular $C_4$-free graph on $64$ vertices exists unconditionally remains open on the remaining $7$ defect partitions ($[8], [6,2], [5,3], [4,4], [4,2,2], [3,3,2], [2,2,2,2]$) in asymmetric topologies and non-$2$-step order-$64$ Cayley groups with $|[\Gamma,\Gamma]| \in \{8, 16\}$.
+
+\end{document}

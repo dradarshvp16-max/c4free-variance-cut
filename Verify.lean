@@ -1,0 +1,15 @@
+import C4FreeVarianceCut
+
+#print axioms C4FreeVarianceCut.variance_cut_int
+#print axioms C4FreeVarianceCut.modular_cut_lower_bound
+#print axioms C4FreeVarianceCut.component_quantization
+#print axioms C4FreeVarianceCut.no_size_q_component
+#print axioms C4FreeVarianceCut.indep_bound
+#print axioms C4FreeVarianceCut.alpha_le_17_of_q8
+#print axioms C4FreeVarianceCut.neighborFinset_indep_in_H
+#print axioms C4FreeVarianceCut.G16_regular
+#print axioms C4FreeVarianceCut.G16_c4free
+#print axioms C4FreeVarianceCut.G16_alpha_le_5
+#print axioms C4FreeVarianceCut.not_bipartite_of_q_sq
+#print axioms C4FreeVarianceCut.cut_balance_32_32
+#print axioms C4FreeVarianceCut.bipartite_defect_c_ge_2
